@@ -1,0 +1,26 @@
+# Overpass-API für Homeloop im Heimnetz (Niedersachsen, Bremen, NRW).
+# Vorher ./prepare.sh ausführen (erzeugt import/region.osm.bz2), dann: docker compose up -d
+services:
+  overpass:
+    image: wiktorn/overpass-api:latest
+    container_name: overpass
+    restart: unless-stopped
+    ports:
+      - "12345:80"
+    volumes:
+      - ./db:/db
+      - ./import:/import:ro
+    environment:
+      OVERPASS_MODE: init
+      OVERPASS_PLANET_URL: file:///import/region.osm.bz2
+      # nur aktuelle Daten, keine Versionsgeschichte → kleinere Datenbank
+      OVERPASS_META: "no"
+      OVERPASS_COMPRESSION: gz
+      # keine Flächenberechnung (die App fragt nur Wege/Relationen in Rechtecken)
+      OVERPASS_USE_AREAS: "false"
+      # die App fragt mit [timeout:180]; Platz je Abfrage 1 GB (Rechner hat 4 GB)
+      OVERPASS_MAX_TIMEOUT: "600"
+      OVERPASS_SPACE: "1073741824"
+      OVERPASS_STOP_AFTER_INIT: "false"
+      # Import in kleineren Happen schreiben: Standard 16 füllt 4 GB RAM und der Rechner swappt
+      OVERPASS_FLUSH_SIZE: "4"

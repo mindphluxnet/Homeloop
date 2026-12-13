@@ -1,0 +1,10 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+server/overpass/db/
+server/overpass/import/
+tracks/
+docs/UMBAU.md

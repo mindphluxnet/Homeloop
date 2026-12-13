@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Runde -->
+    <path android:pathData="M70.71,34.08 A26,26 0 1,1 45.11,29.57"
+        android:strokeColor="#FFFFAA3C" android:strokeWidth="5" android:strokeLineCap="round" />
+    <path android:pathData="M51.69,27.18 L43.23,24.4 L46.99,34.74 Z"
+        android:fillColor="#FFFFAA3C" android:strokeColor="#FFFFAA3C" android:strokeWidth="2" android:strokeLineJoin="round" />
+    <!-- Haus -->
+    <path android:pathData="M54,38.5 L68,51.5 L64.5,51.5 L64.5,66 L43.5,66 L43.5,51.5 L40,51.5 Z"
+        android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5" android:strokeLineJoin="round" />
+    <!-- Tür -->
+    <path android:pathData="M51,66 L51,58.5 Q51,56.5 53,56.5 L55,56.5 Q57,56.5 57,58.5 L57,66 Z"
+        android:fillColor="#FFFFAA3C" />
+    <!-- Höhenprofil -->
+    <path android:pathData="M39,74.5 L45,71 L49,72.5 L56,68 L61,71 L64.5,69.5 L69,73.5"
+        android:strokeColor="#FFFFAA3C" android:strokeWidth="2.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
