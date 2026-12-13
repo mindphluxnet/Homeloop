@@ -1,7 +1,9 @@
 # Eigener Overpass-Server für Homeloop
 
+*[English version](README.md)*
+
 Die öffentlichen Overpass-Server sind oft überlastet (HTTP 502, Zeitüberschreitung). Dieser Server im Heimnetz
-liefert Straßen, Wald/Wasser, Gebäude und Ortsnamen für Niedersachsen, Bremen und NRW.
+liefert Straßen, Wald/Wasser, Gebäude und Ortsnamen, voreingestellt für Niedersachsen, Bremen und NRW.
 
 Voraussetzungen: Linux mit Docker + Compose, ~30 GB frei, 4 GB RAM reichen.
 
@@ -55,5 +57,13 @@ Kompletter Neuimport (nur noch bei Problemen oder neuen Regionen):
 docker compose down && rm -rf db state && ./prepare.sh && docker compose up -d
 ```
 
-Neue Regionen: `./prepare.sh hessen`, neu importieren, danach `./update.sh hessen` (bzw. im Cron ergänzen).
+## Andere Regionen
+
+Weitere Bundesländer: `./prepare.sh hessen`, neu importieren, danach `./update.sh hessen` (bzw. im Cron ergänzen).
+Namen wie auf <https://download.geofabrik.de/europe/germany.html>.
+
+Außerhalb Deutschlands oben in **beiden** Skripten, `prepare.sh` und `update.sh`, die zwei Zeilen anpassen: `base`
+(der Geofabrik-Ordner, z. B. `https://download.geofabrik.de/europe/austria` oder `https://download.geofabrik.de/europe`)
+und `regions` (Auszüge in diesem Ordner, z. B. `austria` oder `switzerland liechtenstein`). Danach neu importieren.
+
 Bereits geladene Strecken behalten ihre Daten (Cache auf dem Handy).

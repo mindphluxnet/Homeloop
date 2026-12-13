@@ -116,8 +116,8 @@ Rydr works the same way: register Homeloop under *Settings → Apps* in Rydr and
 ### Your own Overpass server (optional)
 
 Map data comes from the public Overpass servers, which are often overloaded. For faster and more reliable loading
-you can run your own server on your home network. See [`server/overpass/`](server/overpass/README.de.md) (German
-instructions, Docker), then enter its address under *Settings → Map data*.
+you can run your own server on your home network. See [`server/overpass/`](server/overpass/README.md) (Docker,
+about 30 GB of disk space), then enter its address under *Settings → Map data*.
 
 ## Data sources
 
