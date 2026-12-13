@@ -58,6 +58,15 @@ The app is written in plain Kotlin with no third-party libraries, only the Andro
 Phone: Android 13 (API 33) or newer with OpenGL ES 3.0. Developed on a Redmi Note 15 Pro (Android 16). Landscape
 only.
 
+## Install
+
+Signed APKs are attached to each [release](https://github.com/mindphluxnet/Homeloop/releases). Download the
+`Homeloop-x.y.z.apk` on your phone and install it (Android 13 or newer; allow installing from your browser or file
+manager when asked). Later releases install over it and keep your data.
+
+A build you made yourself is signed with your own debug key, so it can't be updated with a release APK (or the other
+way round) without uninstalling first, which deletes your routes and settings.
+
 ## Building
 
 You need Android Studio (or JDK 17+ and the Android SDK with platform 37).
@@ -74,6 +83,10 @@ If Java isn't on your `PATH`, use the JDK that ships with Android Studio, e.g. o
 The debug build is deliberately not debuggable (`isDebuggable = false`): ART would otherwise build the 3D world about
 four times slower. Logs go to logcat (tag `Hausrunde`) and to
 `/sdcard/Android/data/app.hausrunde/files/log.txt`.
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a tag like `v0.2.0` is pushed; the version
+name and code come from the tag. The workflow needs the repository secrets `HOMELOOP_KEYSTORE_BASE64`,
+`HOMELOOP_KEYSTORE_PASSWORD` and `HOMELOOP_KEY_ALIAS`.
 
 ## Setup
 
