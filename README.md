@@ -13,6 +13,13 @@ The app is written in plain Kotlin with no third-party libraries, only the Andro
 > controllers that use the standard Bluetooth profiles should work, but have not been tested. Bug reports and pull
 > requests are welcome.
 
+![Riding through a village along the Weser](docs/screenshots/ride-village.png)
+
+| | |
+|---|---|
+| ![A climb, with the elevation profile of the route at the bottom](docs/screenshots/ride-climb.png) | ![Route list with elevation profiles](docs/screenshots/routes.png) |
+| ![Training: FTP, ramp test and structured workouts](docs/screenshots/training.png) | ![Devices: trainer, cadence and heart rate sensors](docs/screenshots/devices.png) |
+
 ## Features
 
 **Routes**
