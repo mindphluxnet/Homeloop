@@ -34,7 +34,7 @@ class Features private constructor(
     class Fuel(val x: Float, val z: Float, val size: Float)
 
     /** Fahrbahnmarkierung: Vorfahrt gewähren ([GIVE_WAY]) oder Zebrastreifen ([ZEBRA]); [id]: OSM-Knoten */
-    class Mark(val x: Float, val z: Float, val kind: Int, val id: Long = 0)
+    class Mark(val x: Float, val z: Float, val kind: Int, val id: Long = 0, val dir: Int = 0)
     /** Markierung auf der Strecke: Streckenmeter */
     class MarkOnRoute(val at: Double, val kind: Int)
 
@@ -48,8 +48,11 @@ class Features private constructor(
     class Turbine(val x: Float, val z: Float, val hub: Float, val radius: Float)
     /** Leitung: Mastpunkte und Masthöhe; [minor]: Niederspannung/Mittelspannung auf Holz- oder Betonmasten */
     class Line(val x: FloatArray, val z: FloatArray, val height: Float, val minor: Boolean = false)
-    /** Ampel bzw. Stoppschild; [id]: OSM-Knoten */
-    class Stop(val x: Float, val z: Float, val signal: Boolean, val id: Long = 0)
+    /**
+     * Ampel bzw. Stoppschild; [id]: OSM-Knoten; [dir]: gilt nur in OSM-Wegrichtung (1, direction=forward), nur
+     * dagegen (−1, backward) oder unbekannt/beide (0)
+     */
+    class Stop(val x: Float, val z: Float, val signal: Boolean, val id: Long = 0, val dir: Int = 0)
     class Path(val x: FloatArray, val z: FloatArray)
     class Tree(val x: Float, val z: Float, val conifer: Boolean)
     /** Bauwerk: Art, Höhe, Radius (halbe Breite) */
@@ -71,7 +74,7 @@ class Features private constructor(
      */
     fun onRoute(route: Route, ways: List<Way> = emptyList()): List<OnRoute> {
         val out = ArrayList<OnRoute>()
-        val own = ownWay(ways, stops.filter { !it.signal }.map { it.id })
+        val own = ownWay(ways, stops.filter { !it.signal }.associate { it.id to it.dir })
         along(route, stops.map { floatArrayOf(it.x, it.z) }) { k, at, hx, hz ->
             val s = stops[k]
             if (s.signal || own(s.id, hx, hz)) out.add(OnRoute(at, s.signal))
@@ -96,7 +99,7 @@ class Features private constructor(
      */
     fun marksOnRoute(route: Route, stops: List<OnRoute>, ways: List<Way> = emptyList()): List<MarkOnRoute> {
         val out = ArrayList<MarkOnRoute>()
-        val own = ownWay(ways, marks.filter { it.kind == GIVE_WAY }.map { it.id })
+        val own = ownWay(ways, marks.filter { it.kind == GIVE_WAY }.associate { it.id to it.dir })
         along(route, marks.map { floatArrayOf(it.x, it.z) }) { k, at, hx, hz ->
             val m = marks[k]
             if (m.kind != GIVE_WAY || own(m.id, hx, hz)) out.add(MarkOnRoute(at, m.kind))
@@ -112,17 +115,19 @@ class Features private constructor(
     }
 
     /**
-     * Prüfung, ob ein Knoten auf einem Weg liegt, der an dieser Stelle längs der Strecke (Richtung hx, hz) verläuft.
+     * Prüfung, ob ein Knoten auf einem Weg liegt, der an dieser Stelle längs der Strecke (Richtung hx, hz) verläuft
+     * und – bei Schildern mit OSM-direction ([ids]: Knoten → Richtung) – in der Fahrtrichtung gilt.
      * Knoten, die in keinem Weg mit Knotenliste vorkommen (frei stehend, fehlende Daten), gelten als auf der Strecke.
      */
-    private fun ownWay(ways: List<Way>, ids: List<Long>): (Long, Float, Float) -> Boolean {
-        val want = ids.filter { it != 0L }.toHashSet()
+    private fun ownWay(ways: List<Way>, ids: Map<Long, Int>): (Long, Float, Float) -> Boolean {
+        val want = ids.keys.filter { it != 0L }.toHashSet()
         if (want.isEmpty()) return { _, _, _ -> true }
-        // je Knoten die Richtungen der anliegenden Wegstücke
+        // je Knoten die Richtungen der anliegenden Wegstücke, jeweils in OSM-Wegrichtung
         val dirs = HashMap<Long, ArrayList<FloatArray>>()
         for (w in ways) {
             val nd = w.nodes ?: continue
             if (w.crossing) continue
+            val sg = if (w.reversed) -1f else 1f
             for (j in nd.indices) {
                 if (nd[j] !in want) continue
                 val l = dirs.getOrPut(nd[j]) { ArrayList(2) }
@@ -130,13 +135,19 @@ class Features private constructor(
                     if (o < 0 || o >= nd.size) continue
                     val dx = w.x[o] - w.x[j]; val dz = w.z[o] - w.z[j]
                     val d = sqrt(dx * dx + dz * dz)
-                    if (d > 0.01f) l.add(floatArrayOf(dx / d, dz / d))
+                    // Richtung des Wegstücks vom Knoten aus, bei o = j − 1 umgedreht
+                    val f = sg * (o - j) / d
+                    if (d > 0.01f) l.add(floatArrayOf(dx * f, dz * f))
                 }
             }
         }
         return { id, hx, hz ->
             val l = dirs[id]
-            l.isNullOrEmpty() || l.any { kotlin.math.abs(it[0] * hx + it[1] * hz) > ALONG_COS }
+            val dir = ids[id] ?: 0
+            l.isNullOrEmpty() || l.any {
+                val c = it[0] * hx + it[1] * hz
+                kotlin.math.abs(c) > ALONG_COS && (dir == 0 || c * dir > 0f)
+            }
         }
     }
 
@@ -212,6 +223,13 @@ class Features private constructor(
             Regex("""(?:^|[^A-Za-z])(?:[NEVnev]-?|SG ?\d+\.\d+-|SWT-\d+\.\d+-)(\d{2,3})""").find(model)
                 ?.groupValues?.get(1)?.toFloatOrNull()?.takeIf { it in 40f..200f }
 
+        /** OSM direction an Stopp-/Vorfahrtsknoten: 1 = forward, −1 = backward, sonst 0 (beide oder Grad) */
+        private fun wayDir(tags: JSONObject): Int = when (tags.optString("direction").trim().lowercase()) {
+            "forward" -> 1
+            "backward" -> -1
+            else -> 0
+        }
+
         private fun num(v: String?): Float? = v?.replace(',', '.')?.trim()?.takeWhile { it.isDigit() || it == '.' }?.toFloatOrNull()
 
         fun parse(json: List<JSONObject>, route: Route): Features {
@@ -246,8 +264,8 @@ class Features private constructor(
                         when {
                             tags.optString("generator:source") == "wind" -> turbines.add(turbine(tags, x, z))
                             hw == "traffic_signals" || tags.optString("crossing") == "traffic_signals" -> stops.add(Stop(x, z, true, e.optLong("id")))
-                            hw == "stop" -> stops.add(Stop(x, z, false, e.optLong("id")))
-                            hw == "give_way" -> marks.add(Mark(x, z, GIVE_WAY, e.optLong("id")))
+                            hw == "stop" -> stops.add(Stop(x, z, false, e.optLong("id"), wayDir(tags)))
+                            hw == "give_way" -> marks.add(Mark(x, z, GIVE_WAY, e.optLong("id"), wayDir(tags)))
                             hw == "crossing" -> marks.add(Mark(x, z, ZEBRA))
                             hw == "street_lamp" -> lamps.add(Lamp(x, z, num(tags.optString("height"))?.takeIf { it in 2f..20f }))
                             tags.optString("natural") == "tree" -> trees.add(Tree(x, z, tags.optString("leaf_type") == "needleleaved"))

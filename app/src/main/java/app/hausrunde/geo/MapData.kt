@@ -17,12 +17,13 @@ import kotlin.math.tan
  * [layer]: OSM-Ebene (Brücken > 0, Tunnel < 0).
  * [crossing]: Fußweg-Querung einer Fahrbahn – nur als Verbindung im Netz (Radweg ↔ Fahrbahn), wird nicht gezeichnet.
  * [marked]: Fahrbahnmarkierungen (false bei lane_markings=no), [lanes]: Spurzahl laut OSM (0 = unbekannt).
+ * [reversed]: Punkte gegen die OSM-Richtung gespeichert (oneway=-1) – wichtig für direction=forward/backward an Knoten.
  */
 class Way(val kind: Int, val x: FloatArray, val z: FloatArray, val bridge: Boolean, val half: Float = Kind.HALF[kind],
           val oneway: Boolean = false, val noBike: Boolean = false, val lit: Boolean = false,
           val name: String? = null, val id: Long = 0, val electric: Boolean = false,
           val nodes: LongArray? = null, val layer: Int = 0, val crossing: Boolean = false,
-          val marked: Boolean = true, val lanes: Int = 0) {
+          val marked: Boolean = true, val lanes: Int = 0, val reversed: Boolean = false) {
     var y: FloatArray? = null
     var routes: String? = null
     /** geschlossener Ring (Kreisel) */

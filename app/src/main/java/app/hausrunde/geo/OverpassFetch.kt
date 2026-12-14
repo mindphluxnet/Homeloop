@@ -139,7 +139,8 @@ internal fun Geo.parse(text: String, route: Route): List<Way> {
         out.add(Way(kind, xs, zs, bridge, Kind.half(kind, tags), oneway || tags.optString("oneway") == "-1", noBike, lit,
             name, e.optLong("id"), nodes = nodes, layer = layer,
             crossing = hw == "footway" && tags.optString("footway") == "crossing" && tags.optString("bicycle") != "designated",
-            marked = tags.optString("lane_markings") != "no", lanes = tags.optString("lanes").trim().toIntOrNull()?.coerceIn(0, 8) ?: 0))
+            marked = tags.optString("lane_markings") != "no", lanes = tags.optString("lanes").trim().toIntOrNull()?.coerceIn(0, 8) ?: 0,
+            reversed = tags.optString("oneway") == "-1"))
     }
     return out
 }
